@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1117; font-family: 'Segoe UI', sans-serif; color: #e6edf3; padding: 30px 20px; }
+  h1 { text-align: center; color: #58a6ff; font-size: 1.4rem; margin-bottom: 6px; }
+  .subtitle { text-align: center; color: #8b949e; font-size: 0.85rem; margin-bottom: 36px; }
+
+  .timeline { position: relative; max-width: 780px; margin: 0 auto; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, #58a6ff, #d2a8ff, #f0883e);
+    border-radius: 3px;
+  }
+
+  .step { display: flex; gap: 20px; margin-bottom: 28px; position: relative; }
+  .step-icon {
+    width: 58px; height: 58px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; flex-shrink: 0;
+    border: 3px solid #30363d;
+    position: relative; z-index: 1;
+  }
+  .step-body { flex: 1; background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 16px 18px; }
+  .step-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+  .step-desc { font-size: 0.82rem; color: #8b949e; margin-bottom: 12px; line-height: 1.5; }
+
+  .commands { display: flex; flex-direction: column; gap: 8px; }
+  .cmd-row { display: flex; align-items: flex-start; gap: 10px; }
+  .cmd-box {
+    background: #010409;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: #79c0ff;
+    flex: 1;
+  }
+  .cmd-box span.comment { color: #3d444d; }
+  .cmd-label { font-size: 0.75rem; color: #484f58; min-width: 90px; padding-top: 8px; text-align: right; }
+
+  .tag {
+    display: inline-block; font-size: 0.7rem; padding: 2px 8px;
+    border-radius: 20px; font-weight: 600; margin-left: 8px; vertical-align: middle;
+  }
+  .tag-blue   { background: #1f3a5f; color: #58a6ff; }
+  .tag-green  { background: #1a3a2a; color: #3fb950; }
+  .tag-purple { background: #2d1f4e; color: #d2a8ff; }
+  .tag-orange { background: #3d2200; color: #f0883e; }
+  .tag-red    { background: #3d0a0a; color: #f85149; }
+
+  .note {
+    background: #161b22; border-left: 3px solid #f0883e;
+    border-radius: 0 6px 6px 0; padding: 10px 14px;
+    font-size: 0.8rem; color: #8b949e; margin-top: 10px;
+    line-height: 1.5;
+  }
+  .note strong { color: #f0883e; }
+
+  .divider { text-align: center; color: #3d444d; font-size: 0.75rem; margin: -14px 0 28px 78px; }
+
+  /* diagram strip */
+  .diagram { max-width: 780px; margin: 0 auto 36px; background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 20px; }
+  .diagram svg { display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<h1>🐙 GitHub Development Guide</h1>
+<p class="subtitle">Branch A lifecycle — from creation to merge, with every command you need</p>
+
+<!-- Visual diagram -->
+<div class="diagram">
+  <svg width="720" height="200" viewBox="0 0 720 200">
+    <defs>
+      <marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L7,3 z" fill="#8b949e"/>
+      </marker>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+        <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- lanes -->
+    <rect x="5"  y="20"  width="710" height="50" rx="6" fill="#0d1117"/>
+    <rect x="5"  y="130" width="710" height="50" rx="6" fill="#0d1117"/>
+    <text x="14" y="50"  font-size="10" fill="#58a6ff" font-weight="bold">MAIN</text>
+    <text x="14" y="160" font-size="10" fill="#d2a8ff" font-weight="bold">BRANCH A</text>
+
+    <!-- main line -->
+    <line x1="60" y1="45" x2="680" y2="45" stroke="#58a6ff" stroke-width="2.5"/>
+    <circle cx="60"  cy="45" r="8" fill="#58a6ff" filter="url(#glow)"/>
+    <text x="60"  y="18" text-anchor="middle" font-size="9" fill="#58a6ff">C1</text>
+    <circle cx="270" cy="45" r="8" fill="#3fb950" filter="url(#glow)"/>
+    <text x="270" y="18" text-anchor="middle" font-size="9" fill="#3fb950">Other PRs merged</text>
+    <circle cx="410" cy="45" r="8" fill="#3fb950" filter="url(#glow)"/>
+    <circle cx="680" cy="45" r="10" fill="#f0883e" filter="url(#glow)"/>
+    <text x="680" y="18" text-anchor="middle" font-size="9" fill="#f0883e">Merged 🎉</text>
+
+    <!-- branch a line -->
+    <line x1="110" y1="155" x2="640" y2="155" stroke="#d2a8ff" stroke-width="2.5"/>
+    <path d="M60,45 Q85,100 110,155" stroke="#d2a8ff" stroke-width="2" fill="none" stroke-dasharray="5,3"/>
+    <circle cx="180" cy="155" r="8" fill="#d2a8ff" filter="url(#glow)"/>
+    <text x="180" y="182" text-anchor="middle" font-size="9" fill="#d2a8ff">A1</text>
+    <circle cx="310" cy="155" r="8" fill="#d2a8ff" filter="url(#glow)"/>
+    <text x="310" y="182" text-anchor="middle" font-size="9" fill="#d2a8ff">A2</text>
+    <circle cx="460" cy="155" r="8" fill="#d2a8ff" filter="url(#glow)"/>
+    <text x="460" y="182" text-anchor="middle" font-size="9" fill="#d2a8ff">A3</text>
+    <rect x="490" y="143" width="56" height="18" rx="4" fill="#1f2937" stroke="#f0883e" stroke-width="1"/>
+    <text x="518" y="156" text-anchor="middle" font-size="9" fill="#f0883e">Open PR</text>
+    <circle cx="580" cy="155" r="11" fill="#cf222e" filter="url(#glow)"/>
+    <text x="580" y="151" text-anchor="middle" font-size="8" fill="#fff" font-weight="bold">Con</text>
+    <text x="580" y="162" text-anchor="middle" font-size="8" fill="#fff" font-weight="bold">flict</text>
+    <text x="580" y="182" text-anchor="middle" font-size="9" fill="#cf222e">Resolve</text>
+    <circle cx="640" cy="155" r="8" fill="#d2a8ff" filter="url(#glow)"/>
+    <text x="640" y="182" text-anchor="middle" font-size="9" fill="#d2a8ff">A4 ✅</text>
+    <path d="M640,155 Q660,100 680,45" stroke="#f0883e" stroke-width="2" fill="none" stroke-dasharray="5,3"/>
+
+    <!-- time -->
+    <line x1="40" y1="195" x2="700" y2="195" stroke="#30363d" stroke-width="1.2" marker-end="url(#arr)"/>
+    <text x="370" y="208" text-anchor="middle" font-size="10" fill="#484f58">time →</text>
+  </svg>
+</div>
+
+<div class="timeline">
+
+  <!-- STEP 1 -->
+  <div class="step">
+    <div class="step-icon" style="background:#1f3a5f; border-color:#58a6ff;">🏁</div>
+    <div class="step-body">
+      <div class="step-title" style="color:#58a6ff;">1. Get the latest main <span class="tag tag-blue">Always start here</span></div>
+      <div class="step-desc">Before creating a branch, make sure your local main is up to date with the remote.</div>
+      <div class="commands">
+        <div class="cmd-row">
+          <div class="cmd-label">switch to main</div>
+          <div class="cmd-box">git checkout main</div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">pull latest</div>
+          <div class="cmd-box">git pull origin main</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="step-icon" style="background:#2d1f4e; border-color:#d2a8ff;">🌿</div>
+    <div class="step-body">
+      <div class="step-title" style="color:#d2a8ff;">2. Create Branch A <span class="tag tag-purple">New branch</span></div>
+      <div class="step-desc">Create and switch to your new feature branch in one command.</div>
+      <div class="commands">
+        <div class="cmd-row">
+          <div class="cmd-label">create & switch</div>
+          <div class="cmd-box">git checkout -b feature/branch-a</div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">push to remote</div>
+          <div class="cmd-box">git push -u origin feature/branch-a</div>
+        </div>
+      </div>
+      <div class="note"><strong>Tip:</strong> Use a descriptive branch name like <code style="color:#d2a8ff">feature/login</code>, <code style="color:#d2a8ff">fix/header-bug</code>, or <code style="color:#d2a8ff">chore/update-deps</code></div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <div class="step-icon" style="background:#2d1f4e; border-color:#d2a8ff;">💻</div>
+    <div class="step-body">
+      <div class="step-title" style="color:#d2a8ff;">3. Do your work & commit <span class="tag tag-purple">Repeat as needed</span></div>
+      <div class="step-desc">Make changes, stage them, and commit. Push whenever you want to back up your work remotely.</div>
+      <div class="commands">
+        <div class="cmd-row">
+          <div class="cmd-label">see changes</div>
+          <div class="cmd-box">git status</div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">stage all</div>
+          <div class="cmd-box">git add .  <span class="comment"># or: git add &lt;filename&gt;</span></div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">commit</div>
+          <div class="cmd-box">git commit -m "feat: add login UI"</div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">push</div>
+          <div class="cmd-box">git push origin feature/branch-a</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">⬇ Meanwhile, other PRs get merged into main ⬇</div>
+
+  <!-- STEP 4 -->
+  <div class="step">
+    <div class="step-icon" style="background:#1a3a2a; border-color:#3fb950;">🔄</div>
+    <div class="step-body">
+      <div class="step-title" style="color:#3fb950;">4. Keep Branch A up to date with main <span class="tag tag-green">Stay in sync</span></div>
+      <div class="step-desc">While you were working, other PRs landed on main. Pull those changes into your branch regularly to avoid a big conflict later.</div>
+      <div class="commands">
+        <div class="cmd-row">
+          <div class="cmd-label">fetch latest</div>
+          <div class="cmd-box">git fetch origin</div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">merge main in</div>
+          <div class="cmd-box">git merge origin/main  <span class="comment"># merges main into your branch</span></div>
+        </div>
+      </div>
+      <div class="note"><strong>Alternative — Rebase:</strong> <code style="color:#3fb950">git rebase origin/main</code> replays your commits on top of main for a cleaner history. Use merge if unsure.</div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step">
+    <div class="step-icon" style="background:#3d2200; border-color:#f0883e;">📬</div>
+    <div class="step-body">
+      <div class="step-title" style="color:#f0883e;">5. Open a Pull Request <span class="tag tag-orange">On GitHub</span></div>
+      <div class="step-desc">Push your final changes, then open a PR on GitHub to request a review.</div>
+      <div class="commands">
+        <div class="cmd-row">
+          <div class="cmd-label">push branch</div>
+          <div class="cmd-box">git push origin feature/branch-a</div>
+        </div>
+      </div>
+      <div class="note">
+        <strong>On GitHub:</strong> Go to your repo → click <strong>"Compare & pull request"</strong> → set base: <code style="color:#58a6ff">main</code>, compare: <code style="color:#d2a8ff">feature/branch-a</code> → add title & description → click <strong>"Create pull request"</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step">
+    <div class="step-icon" style="background:#3d0a0a; border-color:#f85149;">⚠️</div>
+    <div class="step-body">
+      <div class="step-title" style="color:#f85149;">6. Resolve Merge Conflicts <span class="tag tag-red">If needed</span></div>
+      <div class="step-desc">If GitHub shows conflicts, pull main into your branch locally, fix the conflicts in your editor, then push again.</div>
+      <div class="commands">
+        <div class="cmd-row">
+          <div class="cmd-label">fetch & merge</div>
+          <div class="cmd-box">git fetch origin && git merge origin/main</div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">check conflicts</div>
+          <div class="cmd-box">git status  <span class="comment"># look for "both modified"</span></div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">after fixing</div>
+          <div class="cmd-box">git add .  &&  git commit -m "fix: resolve merge conflicts"</div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">push fix</div>
+          <div class="cmd-box">git push origin feature/branch-a</div>
+        </div>
+      </div>
+      <div class="note"><strong>In your editor:</strong> Look for <code style="color:#f85149">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code style="color:#f85149">=======</code>, <code style="color:#f85149">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> markers. Keep the code you want, delete the markers, save the file.</div>
+    </div>
+  </div>
+
+  <!-- STEP 7 -->
+  <div class="step">
+    <div class="step-icon" style="background:#1f2937; border-color:#8b949e;">👀</div>
+    <div class="step-body">
+      <div class="step-title" style="color:#e6edf3;">7. Code Review <span class="tag tag-blue">On GitHub</span></div>
+      <div class="step-desc">Reviewers leave comments on your PR. If changes are requested, make them locally and push — the PR updates automatically.</div>
+      <div class="commands">
+        <div class="cmd-row">
+          <div class="cmd-label">make changes</div>
+          <div class="cmd-box">git add . && git commit -m "fix: address review comments"</div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">push update</div>
+          <div class="cmd-box">git push origin feature/branch-a</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 8 -->
+  <div class="step">
+    <div class="step-icon" style="background:#3d2200; border-color:#f0883e;">🎉</div>
+    <div class="step-body">
+      <div class="step-title" style="color:#f0883e;">8. Merge the PR & Clean Up <span class="tag tag-orange">Done!</span></div>
+      <div class="step-desc">Once approved and checks pass, merge on GitHub. Then clean up your local branch.</div>
+      <div class="note" style="margin-bottom: 12px;"><strong>On GitHub:</strong> Click <strong>"Merge pull request"</strong> → <strong>"Confirm merge"</strong> → optionally click <strong>"Delete branch"</strong></div>
+      <div class="commands">
+        <div class="cmd-row">
+          <div class="cmd-label">switch to main</div>
+          <div class="cmd-box">git checkout main</div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">pull merged code</div>
+          <div class="cmd-box">git pull origin main</div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">delete local branch</div>
+          <div class="cmd-box">git branch -d feature/branch-a</div>
+        </div>
+        <div class="cmd-row">
+          <div class="cmd-label">delete remote</div>
+          <div class="cmd-box">git push origin --delete feature/branch-a  <span class="comment"># if not deleted on GitHub</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
